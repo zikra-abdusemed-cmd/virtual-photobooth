@@ -1,6 +1,6 @@
 # Little Booth
 
-Little Booth makes temporary, two-person photobooth rooms. Camera calls use Daily's custom call SDK; the UI, photo composition, decoration, and downloads stay in the browsers. The app does not upload or save captured photos. Daily carries live camera video, and room recording is disabled.
+Little Booth is a temporary two-person photobooth. The camera call uses direct WebRTC between the two browsers; no video relay service is configured. PeerJS Cloud only helps the browsers exchange connection details. Camera feeds are encrypted in transit, and captures, strip decoration, and downloads are composed in the browsers. The app does not upload or save captured photos.
 
 ## Run locally
 
@@ -9,12 +9,8 @@ npm install
 npm run dev
 ```
 
-The camera works on localhost. Live invitations require the Vercel API function and a Daily API key.
+Camera access works on localhost. No provider API key or TURN account is required. The browsers use public STUN servers to discover direct network paths. Direct calls can fail on networks that require TURN relaying.
 
-## Configure live rooms
+## Live connection notes
 
-1. Create a Daily account and copy the API key from the Daily developer dashboard.
-2. Add `DAILY_API_KEY` to Vercel Project Settings → Environment Variables for Preview and Production. The key must stay server-side and must not use a `VITE_` prefix.
-3. Redeploy the project.
-
-The `/api/booth` function creates a private room limited to two participants, disables recording, and expires it after three hours. It returns separate room-scoped tokens for the host and invitee. If `DAILY_API_KEY` is missing, the booth shows a setup message instead of producing a broken link.
+PeerJS Cloud exchanges connection details, while the camera media travels directly between peers when their networks permit it. Google and Cloudflare STUN servers help discover direct network paths; they do not relay the camera stream. No TURN fallback is configured, so some restrictive or carrier-grade NAT networks may not connect.
