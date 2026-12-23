@@ -22,8 +22,9 @@ async function dailyRequest(path: string, body: unknown) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    console.error('Daily API request failed', path, response.status, payload?.info || payload?.error);
-    throw new Error('Daily could not prepare the live booth. Check the Daily API key and try again.');
+    const details = [payload?.error, payload?.info].filter(Boolean).join(' · ');
+    console.error('Daily API request failed', path, response.status, details);
+    throw new Error(`Daily rejected ${path} (${response.status})${details ? `: ${details}` : '.'}`);
   }
   return payload;
 }
@@ -38,12 +39,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60 * 3;
     const room = await dailyRequest('/rooms', {
+      name: `little-booth-${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`,
+      privacy: 'private',
       properties: {
-        name: `little-booth-${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`,
-        privacy: 'private',
         exp: expiresAt,
         max_participants: 2,
-        enable_recording: 'off',
       },
     });
 
